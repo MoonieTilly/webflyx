@@ -1,0 +1,62 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Overview – WebFlyx Dashboard{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+
+<div class="card">
+    <h2>Pipeline</h2>
+    <div class="grid">
+        {% for value, label, count in stage_counts %}
+        <div class="stat">
+            <div class="value">{{ count }}</div>
+            <div class="label">{{ label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <h2>YouTube channel</h2>
+    {% if channel_stats %}
+    <div class="grid">
+        <div class="stat"><div class="value">{{ channel_stats.subscriber_count }}</div><div class="label">Subscribers</div></div>
+        <div class="stat"><div class="value">{{ channel_stats.view_count }}</div><div class="label">Total views</div></div>
+        <div class="stat"><div class="value">{{ channel_stats.video_count }}</div><div class="label">Videos</div></div>
+    </div>
+    <p class="muted">Last synced {{ channel_stats.synced_at }}</p>
+    {% else %}
+    <p class="muted">No YouTube data yet. Connect and sync from <a href="{% url 'settings_page' %}">Settings</a>.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Steam</h2>
+    {% if steam_summary %}
+    <p>{{ steam_summary.persona_name }} <span class="muted">(synced {{ steam_summary.synced_at }})</span></p>
+    {% if top_games %}
+    <table>
+        <thead><tr><th>Game</th><th>Playtime (2 weeks)</th></tr></thead>
+        <tbody>
+        {% for game in top_games %}
+            <tr><td>{{ game.name }}</td><td>{{ game.playtime_2weeks_minutes|default:0 }} min</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% else %}
+    <p class="muted">No Steam data yet. Sync from <a href="{% url 'settings_page' %}">Settings</a>.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Recent videos</h2>
+    {% for video in recent_videos %}
+    <div class="video-card">
+        <a href="{% url 'video_detail' video.pk %}">{{ video.title }}</a>
+        <span class="muted">— {{ video.get_stage_display }}</span>
+    </div>
+    {% empty %}
+    <p class="muted">No videos tracked yet. <a href="{% url 'video_new' %}">Add one</a>.</p>
+    {% endfor %}
+</div>
+{% endblock %}

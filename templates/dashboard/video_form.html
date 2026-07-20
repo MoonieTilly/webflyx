@@ -1,0 +1,11 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if is_new %}New video{% else %}Edit video{% endif %} – WebFlyx Dashboard{% endblock %}
+{% block content %}
+<h1>{% if is_new %}New video{% else %}Edit video{% endif %}</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+    {% if not is_new %}<a class="btn secondary" href="{% url 'video_detail' video.pk %}">Cancel</a>{% endif %}
+</form>
+{% endblock %}

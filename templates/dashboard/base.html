@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}WebFlyx Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="brand">WebFlyx Dashboard</div>
+        <nav class="site-nav">
+            <a href="{% url 'dashboard_overview' %}">Overview</a>
+            <a href="{% url 'pipeline_board' %}">Pipeline</a>
+            <a href="{% url 'youtube_stats' %}">YouTube</a>
+            <a href="{% url 'steam_stats' %}">Steam</a>
+            <a href="{% url 'settings_page' %}">Settings</a>
+        </nav>
+    </header>
+    <main>
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Pipeline – WebFlyx Dashboard{% endblock %}
+{% block content %}
+<h1>Pipeline</h1>
+<p><a class="btn" href="{% url 'video_new' %}">+ New video</a></p>
+
+<div class="board">
+    {% for value, label, videos in stages %}
+    <div class="column">
+        <h3>{{ label }} ({{ videos|length }})</h3>
+        {% for video in videos %}
+        <div class="video-card">
+            <a href="{% url 'video_detail' video.pk %}">{{ video.title }}</a>
+            {% if video.target_date %}<div class="muted">Due {{ video.target_date }}</div>{% endif %}
+            <form class="inline" method="post" action="{% url 'video_move_stage' video.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'pipeline_board' %}">
+                <select name="stage" onchange="this.form.submit()">
+                    {% for stage_value, stage_label in video.STAGE_CHOICES %}
+                    <option value="{{ stage_value }}" {% if stage_value == value %}selected{% endif %}>{{ stage_label }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+        {% empty %}
+        <p class="muted">Nothing here.</p>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

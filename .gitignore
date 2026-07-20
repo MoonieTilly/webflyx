@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# WebFlyx dashboard secrets & local data
+.env
+client_secret.json
+token.json
+db.sqlite3
+*.db

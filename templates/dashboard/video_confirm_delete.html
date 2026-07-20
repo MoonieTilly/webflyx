@@ -1,0 +1,10 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Delete video – WebFlyx Dashboard{% endblock %}
+{% block content %}
+<h1>Delete "{{ video.title }}"?</h1>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm delete</button>
+    <a class="btn secondary" href="{% url 'video_detail' video.pk %}">Cancel</a>
+</form>
+{% endblock %}

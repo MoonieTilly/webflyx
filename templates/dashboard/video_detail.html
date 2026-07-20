@@ -1,0 +1,53 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ video.title }} – WebFlyx Dashboard{% endblock %}
+{% block content %}
+<h1>{{ video.title }}</h1>
+<p class="muted">{{ video.get_stage_display }}{% if video.target_date %} · due {{ video.target_date }}{% endif %}</p>
+
+<div class="card">
+    {% if video.notes %}<p>{{ video.notes|linebreaks }}</p>{% else %}<p class="muted">No notes yet.</p>{% endif %}
+    <a class="btn" href="{% url 'video_edit' video.pk %}">Edit</a>
+    <form class="inline" method="post" action="{% url 'video_delete' video.pk %}" onsubmit="return confirm('Delete this video?');">
+        {% csrf_token %}
+        <button type="submit" class="secondary">Delete</button>
+    </form>
+</div>
+
+{% if video.youtube_video_id %}
+<div class="card">
+    <h2>YouTube stats</h2>
+    <p class="muted">Linked video ID: {{ video.youtube_video_id }}</p>
+    <a class="btn secondary" href="{% url 'youtube_stats' %}">View YouTube stats</a>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Links, todos & notes</h2>
+    <ul>
+        {% for link in video.links.all %}
+        <li>
+            <strong>{{ link.get_kind_display }}:</strong>
+            {% if link.url %}<a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{% else %}{{ link.label }}{% endif %}
+            {% if link.kind == 'todo' %}
+                <form class="inline" method="post" action="{% url 'video_link_toggle' video.pk link.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="secondary">{% if link.done %}Done{% else %}Mark done{% endif %}</button>
+                </form>
+            {% endif %}
+            <form class="inline" method="post" action="{% url 'video_link_delete' video.pk link.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="secondary">Remove</button>
+            </form>
+        </li>
+        {% empty %}
+        <li class="muted">Nothing added yet.</li>
+        {% endfor %}
+    </ul>
+
+    <form method="post" action="{% url 'video_add_link' video.pk %}">
+        {% csrf_token %}
+        {{ link_form.as_p }}
+        <button type="submit">Add</button>
+    </form>
+</div>
+{% endblock %}

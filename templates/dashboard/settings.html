@@ -1,0 +1,42 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Settings – WebFlyx Dashboard{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+
+<div class="card">
+    <h2>YouTube</h2>
+    <p class="muted">Run <code>python scripts/youtube_auth_setup.py</code> once to connect your channel, then sync below.</p>
+    <form method="post" action="{% url 'sync_youtube' %}">
+        {% csrf_token %}
+        <button type="submit">Sync YouTube now</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Steam</h2>
+    <p class="muted">Set STEAM_API_KEY and STEAM_ID64 in your .env file, then sync below.</p>
+    <form method="post" action="{% url 'sync_steam' %}">
+        {% csrf_token %}
+        <button type="submit">Sync Steam now</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Recent syncs</h2>
+    <table>
+        <thead><tr><th>Source</th><th>Status</th><th>Started</th><th>Message</th></tr></thead>
+        <tbody>
+        {% for log in sync_logs %}
+            <tr>
+                <td>{{ log.get_source_display }}</td>
+                <td>{{ log.get_status_display }}</td>
+                <td>{{ log.started_at }}</td>
+                <td>{{ log.message }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4" class="muted">No syncs yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

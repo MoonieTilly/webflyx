@@ -1,0 +1,31 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Steam stats – WebFlyx Dashboard{% endblock %}
+{% block content %}
+<h1>Steam stats</h1>
+
+{% if player %}
+<div class="card">
+    <p>{{ player.persona_name }} <span class="muted">(synced {{ player.synced_at }})</span></p>
+    {% if player.profile_url %}<a href="{{ player.profile_url }}" target="_blank" rel="noopener">View profile</a>{% endif %}
+</div>
+{% else %}
+<p class="muted">No Steam data yet. Sync from <a href="{% url 'settings_page' %}">Settings</a>.</p>
+{% endif %}
+
+<div class="card">
+    <table>
+        <thead><tr><th>Game</th><th>Total playtime</th><th>Last 2 weeks</th></tr></thead>
+        <tbody>
+        {% for game in games %}
+            <tr>
+                <td>{{ game.name }}</td>
+                <td>{{ game.playtime_forever_minutes }} min</td>
+                <td>{{ game.playtime_2weeks_minutes|default:0 }} min</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3" class="muted">No Steam games yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
